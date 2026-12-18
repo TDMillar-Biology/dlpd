@@ -7,11 +7,10 @@
 #SBATCH --output=logs/snakemake_driver_%j.out
 #SBATCH --error=logs/snakemake_driver_%j.err
 
-module load GCC/12.3.0 OpenMPI/4.1.5 snakemake/8.4.2 Anaconda3/2024.02-1
+module load GCC/12.3.0 OpenMPI/4.1.5 snakemake/8.4.2 Anaconda3/2026.07-1
 
 # Ensure the log directory for child jobs exists
 mkdir -p logs
-
 snakemake \
   --use-conda \
   --use-singularity \
@@ -19,7 +18,7 @@ snakemake \
   --jobs 20 \
   --executor cluster-generic \
   --cluster-generic-submit-cmd \
-    "sbatch -A 132714815093 \
+    "sbatch -A 132714819723 \
             -p medium \
             -t {resources.runtime} \
             --ntasks=1 \

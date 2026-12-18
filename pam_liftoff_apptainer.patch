@@ -1,0 +1,61 @@
+--- a/workflow/rules/09_gene_annotation/liftoff.smk
++++ b/workflow/rules/09_gene_annotation/liftoff.smk
+@@ -46,8 +46,8 @@
+     resources:
+         mem_mb = 16000,
+         runtime = 180
+-    conda:
+-        "../../envs/liftoff.yaml"
++    container:
++        "workflow/containers/images/09_liftoff.sif"
+     shell:
+         r"""
+         set -euo pipefail
+--- a/workflow/09_GENE_ANNOTATION_README.md
++++ b/workflow/09_GENE_ANNOTATION_README.md
+@@ -17,9 +17,18 @@
+ - `results/09_gene_annotation/BL54591.liftoff.unmapped.txt`
+ - `results/09_gene_annotation/ISO1_r6.58.canonical.filtered.gtf`
+ 
+-This stage uses a per-rule Conda environment like the source project.
+-Invoke it with `--use-conda` (Snakemake 8: `--software-deployment-method conda`),
+-plus `--use-singularity` if necessary for other pipeline jobs.
++This stage uses an Apptainer/Singularity container built from
++`workflow/containers/definitions/09_liftoff.def`. The pinned dependencies
++match `workflow/envs/liftoff.yaml` from `dlpd_rna`.
++Build the image with:
++
++```bash
++sudo apptainer build workflow/containers/images/09_liftoff.sif \
++    workflow/containers/definitions/09_liftoff.def
++```
++
++Run Snakemake with `--software-deployment-method apptainer` (Snakemake 8),
++or `--use-singularity` on older installations.
+ Target the GFF3 directly to avoid triggering unrelated analysis targets.
+ 
+ Before nearest-gene annotation: inspect gene features, unmapped genes,
+--- a/workflow/containers/definitions/09_liftoff.def
++++ b/workflow/containers/definitions/09_liftoff.def
+@@ -0,0 +1,21 @@
++Bootstrap: docker
++From: condaforge/miniforge3:latest
++
++%labels
++    Author "CRISPR-CFD Pipeline"
++    Stage "09_gene_annotation_liftoff"
++
++%post
++    set -e
++    # Match workflow/envs/liftoff.yaml (from dlpd_rna).
++    mamba create -y -n liftoff -c conda-forge -c bioconda \
++        liftoff=1.6.3 \
++        minimap2=2.28
++    mamba clean -a -y
++
++%environment
++    export PATH=/opt/conda/envs/liftoff/bin:$PATH
++    export CONDA_DEFAULT_ENV=liftoff
++
++%runscript
++    exec "$@"

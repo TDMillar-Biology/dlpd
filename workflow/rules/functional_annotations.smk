@@ -87,3 +87,43 @@ rule intersect_sv_functional_annotations:
             -wa -wb \
             > {output.overlaps:q}
         """
+
+rule gene_sv_overlap:
+    input:
+        genes = "iso1.gene_body.bed",
+        vcf = "results/{strain}/variants/{strain}.svmu2.euchromatin.vcf",
+        genome = "data/reference_genomes/ISO1-r6/genome.size"
+    output:
+        body = "results/expression/sv_burden/overlaps/{strain}.body.tsv",
+        padded = "results/expression/sv_burden/overlaps/{strain}.within5kb.tsv"
+    threads: 1
+    resources:
+        mem_mb = 4000,
+        runtime = 30
+    log:
+        "logs/expression/gene_sv_overlap_{strain}.log"
+    container:
+        "workflow/containers/images/genomic_features.sif"
+    shell:
+        """
+        mkdir -p results/expression/sv_burden/overlaps
+        mkdir -p logs/expression
+
+        # Gene-body overlap
+        bedtools intersect \
+            -a {input.genes} \
+            -b {input.vcf} \
+            -wao \
+            > {output.body}
+
+        # Gene body expanded by 5 kb in either direction
+        bedtools slop \
+            -i {input.genes} \
+            -g {input.genome} \
+            -b 5000 \
+        | bedtools intersect \
+            -a stdin \
+            -b {input.vcf} \
+            -wao \
+            > {output.padded}
+        """

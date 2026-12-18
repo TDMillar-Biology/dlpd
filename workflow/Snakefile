@@ -49,6 +49,7 @@ include: "rules/pangenome.smk"
 include: "rules/genome_to_genome.smk"
 include: "rules/repeatmasker.smk"
 include: "rules/functional_annotations.smk"
+include: "rules/euchromatin_comparison.smk"
 
 rule all:
     input:
@@ -83,3 +84,4 @@ rule all:
         #expand("results/{strain}/repeats/plots/X.panel.pdf",strain=STRAINS),
         #expand("results/{strain}/euchromatin/{strain}.euchromatin.bed",strain=STRAINS),
         #expand("results/{strain}/variants/{strain}.sv_gff_overlaps.tsv",strain=STRAINS),
+        expand("results/{strain}/variants/{strain}.svmu2.euchromatin.vcf", strain=STRAINS)

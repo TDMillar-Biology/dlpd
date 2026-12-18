@@ -1,0 +1,9 @@
+ISO1	data/reference_genomes/ISO1-r6/ISO1-r6.58.fasta
+BL25211	results/BL25211/scaffold/BL25211.scaffolded.fasta
+BL3605	results/BL3605/scaffold/BL3605.scaffolded.fasta
+BL36303	results/BL36303/scaffold/BL36303.scaffolded.fasta
+BL36304	results/BL36304/scaffold/BL36304.scaffolded.fasta
+BL54591	results/BL54591/scaffold/BL54591.scaffolded.fasta
+BL5905	results/BL5905/scaffold/BL5905.scaffolded.fasta
+BL5	results/BL5/scaffold/BL5.scaffolded.fasta
+BL64349	results/BL64349/scaffold/BL64349.scaffolded.fasta

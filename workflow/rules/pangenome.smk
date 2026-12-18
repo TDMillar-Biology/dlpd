@@ -54,6 +54,45 @@ rule build_pangenome_graph_nobalancer:
             > {log} 2>&1
         """
 
+
+rule build_pangenome_graph_full:
+    """
+    Build the full pangenome, including balancer strains.
+    """
+    input:
+        seqfile = rules.generate_cactus_seqfile.output.seqfile
+    output:
+        gfa = "results/pangenome/cactus_out_full/PANGENOME_REF.gfa.gz",
+        vcf = "results/pangenome/cactus_out_full/PANGENOME_REF.vcf.gz",
+        raw_vcf = "results/pangenome/cactus_out_full/PANGENOME_REF.raw.vcf.gz"
+    params:
+        outdir = "results/pangenome/cactus_out_full",
+        jobstore = "./jobstore_pangenome_full"
+    log:
+        "logs/pangenome/cactus_pangenome_full.log"
+    threads: 32
+    resources:
+        mem_mb = 128000,
+        runtime = 1440,
+        ntasks = 1,
+        slurm_partition = "long"
+    container:
+        "containers/cactus.sif"
+    shell:
+        """
+        rm -rf {params.jobstore}
+
+        cactus-pangenome \
+            {params.jobstore} \
+            {input.seqfile} \
+            --outDir {params.outdir} \
+            --outName PANGENOME_REF \
+            --reference {PANGENOME_REF} \
+            --maxCores {threads} \
+            --vcf \
+            > {log} 2>&1
+        """
+        
 rule pangenome_rarefaction:
     """
     Calculate exact pangenome graph rarefaction across all possible genome
@@ -62,7 +101,7 @@ rule pangenome_rarefaction:
     input:
         gfa = "results/pangenome/cactus_out/PANGENOME_REF.gfa.gz"
     output:
-        plot = "results/pangenome/pangenome_rarefaction.png",
+        plot = "results/pangenome/pangenome_rarefaction.pdf",
         data = "results/pangenome/pangenome_rarefaction_data.tsv"
     log:
         "logs/pangenome/pangenome_rarefaction.log"
@@ -71,10 +110,10 @@ rule pangenome_rarefaction:
         runtime = 240,
         ntasks = 1
     container:
-        "containers/python_mummer.sif"
+        "workflow/containers/images/python_mummer.sif"
     shell:
         """
-        python scripts/pangenome_rarefaction.py \
+        python workflow/scripts/pangenome_rarefaction.py \
             {input.gfa} \
             {output.plot} \
             > {log} 2>&1

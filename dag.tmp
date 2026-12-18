@@ -1,0 +1,259 @@
+digraph snakemake_dag {
+    graph[bgcolor=white, margin=0];
+    node[shape=box, style=rounded, fontname=sans,                 fontsize=10, penwidth=2];
+    edge[penwidth=2, color=grey];
+0 [ shape=none, margin=0, label=<<table border="2" color="#579DD9" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">all</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">results/BL25211/variants/BL25211.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL3605/variants/BL3605.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL36283/variants/BL36283.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL36303/variants/BL36303.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL36304/variants/BL36304.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL3954/variants/BL3954.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL5/variants/BL5.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL54591/variants/BL54591.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL5905/variants/BL5905.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL64349/variants/BL64349.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/BL8765/variants/BL8765.svmu2.euchromatin.vcf</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/pangenome/cactus_out/PANGENOME_REF.gfa.gz</font></td>
+</tr>
+<hr/>
+<tr><td align="right">  </td> </tr>
+</table>>]
+1 [ shape=none, margin=0, label=<<table border="2" color="#6DD957" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">build_pangenome_graph_nobalancer</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">config/pangenome_seqfile_nobalancer.txt</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/pangenome/cactus_out</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/pangenome/cactus_out/PANGENOME_REF.gfa.gz</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/pangenome/cactus_out/PANGENOME_REF.raw.vcf.gz</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/pangenome/cactus_out/PANGENOME_REF.vcf.gz</font></td></tr>
+</table>>]
+10 [ shape=none, margin=0, label=<<table border="2" color="#D9C957" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">repeatmask_scaffolded</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">data/repeat_library/LarracuenteLab.Repeat.library.specieslib_mod2_Mel_042623.fasta</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/scaffold/{strain}.scaffolded.fasta</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/repeats/{strain}.rm.tsv</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/repeats/{strain}.scaffolded.fasta.out</font></td></tr>
+</table>>]
+2 [ shape=none, margin=0, label=<<table border="2" color="#64D957" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">filter_svmu_euchromatin</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">config/euchromatin_boundaries.bed</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/variants/{strain}.svmu2.vcf</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/variants/{strain}.svmu2.euchromatin.vcf</font></td></tr>
+</table>>]
+3 [ shape=none, margin=0, label=<<table border="2" color="#57D999" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">svmu_call</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">results/reference/repeats/ISO1-r6.58.fasta.out</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/mummer/{strain}_r6_main_scaffolded.delta</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/repeats/{strain}.scaffolded.fasta.out</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/variants/svmu2_call_plots</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/variants/{strain}.svmu2.bedpe</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/variants/{strain}.svmu2.vcf</font></td></tr>
+</table>>]
+4 [ shape=none, margin=0, label=<<table border="2" color="#D98C57" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">mummer_scaffolded</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">data/reference_genomes/ISO1-r6/ISO1-r6.58_main.fasta</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/scaffold/{strain}.scaffolded.fasta</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/mummer/{strain}_r6_main_scaffolded.delta</font></td></tr>
+</table>>]
+5 [ shape=none, margin=0, label=<<table border="2" color="#57D964" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">scaffold_with_daedalus</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/curated_assembly/{strain}.curated.fasta</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/mummer/{strain}_r6_main_curated.delta</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/scaffold/{strain}.coords</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/scaffold/{strain}.scaffolded.agp</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/scaffold/{strain}.scaffolded.fasta</font></td></tr>
+</table>>]
+6 [ shape=none, margin=0, label=<<table border="2" color="#CED957" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">mummer_for_scaffolding</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">data/reference_genomes/ISO1-r6/ISO1-r6.58_main.fasta</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/curated_assembly/{strain}.curated.fasta</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/mummer/{strain}_r6_main_curated.delta</font></td></tr>
+</table>>]
+7 [ shape=none, margin=0, label=<<table border="2" color="#D98357" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">curate_assembly</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">config/curation/{strain}.tsv</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.p_ctg.fasta</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/curated_assembly/{strain}.curated.fasta</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/curated_assembly/{strain}.curated.log</font></td></tr>
+</table>>]
+8 [ shape=none, margin=0, label=<<table border="2" color="#5794D9" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">gfa2fa</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.hap1.p_ctg.gfa</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.hap2.p_ctg.gfa</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.p_ctg.gfa</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.hap1.p_ctg.fasta</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.hap2.p_ctg.fasta</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/{strain}/assembly/{strain}.bp.p_ctg.fasta</font></td></tr>
+</table>>]
+9 [ shape=none, margin=0, label=<<table border="2" color="#B3D957" cellspacing="3" cellborder="0">
+<tr><td>
+<b><font point-size="18">repeatmask_reference</font></b>
+</td></tr>
+<hr/>
+<tr><td align="left"> <b><font point-size="14">&#8618; input</font></b> </td></tr>
+<tr>
+<td align="left"><font face="monospace">data/reference_genomes/ISO1-r6/ISO1-r6.58.fasta</font></td>
+</tr>
+<tr>
+<td align="left"><font face="monospace">data/repeat_library/LarracuenteLab.Repeat.library.specieslib_mod2_Mel_042623.fasta</font></td>
+</tr>
+<hr/>
+<tr><td align="right"> <b><font point-size="14">output &rarr;</font></b> </td> </tr>
+<tr>
+<td align="left"><font face="monospace">results/reference/repeats/ISO1-r6.58.fasta.out</font></td></tr>
+<tr>
+<td align="left"><font face="monospace">results/reference/repeats/ISO1.rm.tsv</font></td></tr>
+</table>>]
+	1 -> 0
+	10 -> 3
+	2 -> 0
+	3 -> 2
+	4 -> 3
+	5 -> 10
+	5 -> 4
+	6 -> 5
+	7 -> 5
+	7 -> 6
+	8 -> 7
+	9 -> 3
+}            

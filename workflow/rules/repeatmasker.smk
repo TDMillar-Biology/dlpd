@@ -1,6 +1,11 @@
 # Include this file from the workflow Snakefile.
 # Input chromosome names must be 2L, 2R, 3L, 3R, 4, and X in both FASTA and AGP.
 
+from pathlib import Path
+
+REF_FASTA = Path(config["references"]["ISO1"]["full"])
+REF_FASTA_BASENAME = REF_FASTA.name
+
 rule repeatmask_scaffolded:
     input:
         fasta="results/{strain}/scaffold/{strain}.scaffolded.fasta",
@@ -93,4 +98,57 @@ rule plot_repeat_panels:
                 --rm-bin {params.rm_bin} \
                 --out {params.outdir:q}/"$chrom.panel.pdf"
         done
+        """
+
+rule repeatmask_reference:
+    input:
+        fasta = config["references"]["ISO1"]["full"],
+        library = "data/repeat_library/LarracuenteLab.Repeat.library.specieslib_mod2_Mel_042623.fasta"
+    output:
+        rm_out = f"results/reference/repeats/{REF_FASTA_BASENAME}.out",
+        normalized = "results/reference/repeats/ISO1.rm.tsv"
+    params:
+        outdir = "results/reference/repeats"
+    threads: 8
+    resources:
+        mem_mb = 32000,
+        runtime = 720,
+        ntasks = 1
+    container:
+        "workflow/containers/images/repeatmasker.sif"
+    log:
+        "logs/repeats/ISO1.repeatmasker.log"
+    shell:
+        r"""
+        mkdir -p {params.outdir:q} logs/repeats
+        exec > {log:q} 2>&1
+
+        if [ {threads} -lt 4 ]; then
+            echo "RepeatMasker with RMBlast needs at least 4 allocated cores." >&2
+            exit 1
+        fi
+
+        parallel_jobs=$(( {threads} / 4 ))
+
+        rm_fasta=$(realpath {input.fasta:q})
+        rm_library=$(realpath {input.library:q})
+
+        RepeatMasker -v
+
+        (
+            cd {params.outdir:q}
+
+            RepeatMasker \
+                -engine rmblast \
+                -famdb_dir "" \
+                -lib "$rm_library" \
+                -pa "$parallel_jobs" \
+                -dir . \
+                "$rm_fasta"
+        )
+
+        rmtools normalize \
+            --rm-out {output.rm_out:q} \
+            --out {output.normalized:q} \
+            --strain ISO1
         """

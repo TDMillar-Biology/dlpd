@@ -1,3 +1,9 @@
+from pathlib import Path
+
+REF_FASTA = Path(config["references"]["ISO1"]["full"])
+REF_FASTA_BASENAME = REF_FASTA.name
+
+
 rule align_iso1_to_assembly:
     input:
         target_assembly="results/{strain}/curated_assembly/{strain}.curated.fasta",
@@ -80,16 +86,18 @@ rule paftools_call_micro_variants:
 
 rule svmu_call:
     input:
-        delta="results/{strain}/mummer/{strain}_r6_main_scaffolded.delta"
+        delta = "results/{strain}/mummer/{strain}_r6_main_scaffolded.delta",
+        reference_repeatmasker = f"results/reference/repeats/{REF_FASTA_BASENAME}.out",
+        query_repeatmasker = "results/{strain}/repeats/{strain}.scaffolded.fasta.out"
     output:
-        vcf="results/{strain}/variants/{strain}.svmu2.vcf",
-        bedpe="results/{strain}/variants/{strain}.svmu2.bedpe",
-        plots=directory("results/{strain}/variants/svmu2_call_plots")
+        vcf = "results/{strain}/variants/{strain}.svmu2.vcf",
+        bedpe = "results/{strain}/variants/{strain}.svmu2.bedpe",
+        plots = directory("results/{strain}/variants/svmu2_call_plots")
     resources:
-        mem_mb=128000,
-        runtime=60,
-        ntasks=1,
-        slurm_partition="short"
+        mem_mb = 128000,
+        runtime = 60,
+        ntasks = 1,
+        slurm_partition = "short"
     log:
         "logs/variants/svmu2_call_{strain}.log"
     container:
@@ -103,6 +111,8 @@ rule svmu_call:
             --format delta \
             --out {output.vcf} \
             --sample {wildcards.strain} \
+            --reference-repeatmasker {input.reference_repeatmasker} \
+            --query-repeatmasker {input.query_repeatmasker} \
             --write-bedpe \
             --plot-svs \
             > {log} 2>&1
@@ -208,3 +218,293 @@ rule project_euchromatin:
             --out-prefix {params.prefix:q} \
             > {log:q} 2>&1
         """
+
+rule filter_svmu_euchromatin:
+    input:
+        vcf = "results/{strain}/variants/{strain}.svmu2.vcf",
+        bed = "config/euchromatin_boundaries.bed"
+    output:
+        vcf = "results/{strain}/variants/{strain}.svmu2.euchromatin.vcf"
+    threads: 1
+    resources:
+        mem_mb = 4000,
+        runtime = 30
+    log:
+        "logs/variants/filter_svmu_euchromatin_{strain}.log"
+    container:
+        "workflow/containers/images/genomic_features.sif"
+    shell:
+        """
+        mkdir -p logs/variants
+
+        bcftools sort \
+            -Oz \
+            -o {output.vcf}.gz \
+            {input.vcf} \
+            2> {log}
+
+        bcftools index \
+            -t {output.vcf}.gz \
+            2>> {log}
+
+        bcftools view \
+            -R {input.bed} \
+            --regions-overlap record \
+            -Ov \
+            -o {output.vcf} \
+            {output.vcf}.gz \
+            2>> {log}
+
+        rm {output.vcf}.gz {output.vcf}.gz.tbi
+        """
+
+rule jasmine_merge_cohort:
+    input:
+        vcfs = expand(
+            "results/{strain}/variants/{strain}.svmu2.euchromatin.vcf",
+            strain=STRAINS
+        )
+    output:
+        vcf = "results/variants/jasmine/cohort11.merged.vcf",
+        samples = "results/variants/jasmine/cohort11.samples.txt"
+    threads: 4
+    resources:
+        mem_mb = 16000,
+        runtime = 120
+    log:
+        "logs/variants/jasmine_merge_cohort.log"
+    container:
+        "workflow/containers/images/jasmine.sif"
+    shell:
+        """
+        mkdir -p results/variants/jasmine logs/variants
+
+        printf '%s\\n' {input.vcfs:q} > {output.samples:q}
+
+        jasmine \
+            file_list={output.samples:q} \
+            out_file={output.vcf:q} \
+            max_dist=100 \
+            --centroid_merging \
+            threads={threads} \
+            > {log:q} 2>&1
+        """
+
+rule jasmine_cohort_qc:
+    input:
+        vcf="results/variants/jasmine/cohort11.merged.vcf",
+        samples="results/variants/jasmine/cohort11.samples.txt",
+        script="workflow/scripts/jasmine_cohort_qc.py"
+    output:
+        summary="results/variants/jasmine/cohort11.qc_summary.tsv",
+        private="results/variants/jasmine/cohort11.private_by_strain.tsv",
+        te="results/variants/jasmine/cohort11.te_enrichment.tsv",
+        report="results/variants/jasmine/cohort11.qc_report.md"
+    threads: 1
+    resources:
+        mem_mb=2000,
+        runtime=15
+    log:
+        "logs/variants/jasmine_cohort_qc.log"
+    shell:
+        """
+        mkdir -p logs/variants
+
+        python {input.script:q} \
+            --vcf {input.vcf:q} \
+            --samples {input.samples:q} \
+            --summary {output.summary:q} \
+            --private {output.private:q} \
+            --te {output.te:q} \
+            --report {output.report:q} \
+            > {log:q} 2>&1
+        """
+
+RNA_STRAINS = [
+    "BL5905",
+    "BL3605",
+    "BL36303",
+    "BL36304"
+]
+
+RNA_STRAINS = [
+    "BL5905",
+    "BL3605",
+    "BL36303",
+    "BL36304"
+]
+
+
+rule jasmine_rna_presence_matrix:
+    input:
+        vcf = "results/variants/jasmine/cohort11.merged.vcf",
+        samples = "results/variants/jasmine/cohort11.samples.txt"
+    output:
+        matrix = "results/variants/jasmine/rna4.presence.tsv",
+        detected = "results/variants/jasmine/rna4.detected.presence.tsv",
+        summary = "results/variants/jasmine/rna4.summary.txt"
+    run:
+        import csv
+        from pathlib import Path
+        import pandas as pd
+
+        # Recover exact strain ordering used by Jasmine.
+        with open(input.samples) as f:
+            cohort = [
+                Path(line.strip()).name.split(".")[0]
+                for line in f if line.strip()
+            ]
+
+        if len(cohort) != 11 or len(set(cohort)) != 11:
+            raise ValueError(f"Unexpected Jasmine cohort: {cohort}")
+
+        indices = [cohort.index(s) for s in RNA_STRAINS]
+
+        columns = [
+            "ID", "CHROM", "POS", "END",
+            "SVTYPE", "SVLEN", "SUPP",
+            *RNA_STRAINS
+        ]
+
+        # 1. Construct presence/absence matrix.
+        with open(input.vcf) as source, \
+             open(output.matrix, "w") as dest:
+
+            writer = csv.writer(dest, delimiter="\t")
+            writer.writerow(columns)
+
+            for line in source:
+                if line.startswith("#"):
+                    continue
+
+                fields = line.rstrip("\n").split("\t")
+
+                info = {}
+                for item in fields[7].split(";"):
+                    if "=" in item:
+                        key, value = item.split("=", 1)
+                        info[key] = value
+
+                vector = info["SUPP_VEC"]
+
+                if len(vector) != len(cohort):
+                    raise ValueError(
+                        f"{fields[2]}: Invalid SUPP_VEC length"
+                    )
+
+                if any(v not in "01" for v in vector):
+                    raise ValueError(
+                        f"{fields[2]}: Non-binary SUPP_VEC"
+                    )
+
+                if sum(map(int, vector)) != int(info["SUPP"]):
+                    raise ValueError(
+                        f"{fields[2]}: SUPP disagrees with SUPP_VEC"
+                    )
+
+                writer.writerow([
+                    fields[2],
+                    fields[0],
+                    fields[1],
+                    info.get("END", "."),
+                    info.get("SVTYPE", "."),
+                    info.get("SVLEN", "."),
+                    int(info["SUPP"]),
+                    *[int(vector[i]) for i in indices]
+                ])
+
+        # 2. Load the matrix.
+        df = pd.read_csv(output.matrix, sep="\t")
+
+        df["rna_support"] = df[RNA_STRAINS].sum(axis=1)
+
+        # 3. Save only clusters detected in RNA strains.
+        rna_variants = df.loc[
+            df["rna_support"] > 0
+        ].copy()
+
+        rna_variants.to_csv(
+            output.detected,
+            sep="\t",
+            index=False
+        )
+
+        # 4. Generate summary statistics.
+        with open(output.summary, "w") as f:
+
+            print("FOUR-STRAIN SV CALL-PRESENCE SUMMARY", file=f)
+            print("=" * 45, file=f)
+
+            print(
+                f"\nTotal cohort SV clusters: {len(df):,}",
+                file=f
+            )
+
+            print(
+                f"Detected in >=1 RNA strain: {len(rna_variants):,}",
+                file=f
+            )
+
+            print("\nSV sharing across RNA strains:", file=f)
+            print(
+                df["rna_support"]
+                .value_counts()
+                .sort_index()
+                .to_string(),
+                file=f
+            )
+
+            print("\nSVTYPE by RNA-strain support:", file=f)
+            print(
+                pd.crosstab(
+                    df["SVTYPE"],
+                    df["rna_support"]
+                ).to_string(),
+                file=f
+            )
+
+            print("\nSV calls detected per strain:", file=f)
+            print(
+                df[RNA_STRAINS]
+                .sum()
+                .sort_values(ascending=False)
+                .to_string(),
+                file=f
+            )
+
+            # 5. Pairwise comparisons.
+            pairs = [
+                ("BL5905", "BL3605"),
+                ("BL36303", "BL36304")
+            ]
+
+            print("\nPAIRWISE COMPARISONS", file=f)
+            print("-" * 45, file=f)
+
+            for a, b in pairs:
+
+                shared = (
+                    (df[a] == 1) &
+                    (df[b] == 1)
+                ).sum()
+
+                a_only = (
+                    (df[a] == 1) &
+                    (df[b] == 0)
+                ).sum()
+
+                b_only = (
+                    (df[a] == 0) &
+                    (df[b] == 1)
+                ).sum()
+
+                print(f"\n{a} vs {b}", file=f)
+                print(f"  Shared:       {shared:,}", file=f)
+                print(f"  {a} only: {a_only:,}", file=f)
+                print(f"  {b} only: {b_only:,}", file=f)
+
+            print(
+                "\nNote: 0 indicates not detected, "
+                "not a validated reference genotype.",
+                file=f
+            )
