@@ -1,0 +1,36 @@
+1) How many nodes are added on average after the first genome is added to iso-1 in the DLPD pangenome graph?
+The addition of the first DLPD genome to ISO-1 contributes an average of 749,569 additional nodes.
+Code: workflow/rules/pangenome.smk
+workflow/scripts/pangenome_rarefaction.py
+minimal_summary_scripts/rarefaction.py
+
+Output: dlpd_snakemake/results/pangenome/pangenome_rarefaction_data.tsv
+minimal_summary_scripts/rarefaction_summary.csv
+
+2)   How many are added when the final genome is added?
+The addition of the final DLPD genome contributes an average of 76,691 additional nodes, representing an approximately 89.8% reduction in marginal node contribution.
+
+Code: workflow/rules/pangenome.smk
+workflow/scripts/pangenome_rarefaction.py
+minimal_summary_scripts/rarefaction.py
+
+Output: dlpd_snakemake/results/pangenome/pangenome_rarefaction_data.tsv
+minimal_summary_scripts/rarefaction_summary.csv
+
+Caveat to remember about 1 & 2 is that this isnt denovo generation of every graph, its just iterative sampling of every possible subgraph given our full pangenome start. Thats why ISO1 alone has node counts -- this wouldnt make sense in a de novo sense. 
+
+In the VCF file resulting from minigraph-cactus -
+3) How many SNPs?
+4) How many alt paths/alleles 1-10 bp?
+5) How many alt paths 10-100 bp?
+6) How many alt paths >100 bp?
+7) Have you produced a merged VCF and/or bed file for the SVMU2 calls for all the DLPD non-balancer strains?
+8) How many >100 bp indels in SVMU merged output?
+9) How many TE insertion-deletion in SVMU merged output?
+10) How many copy number variants in SVMU merged output? How many duplicates?
+11) How many TEs overlap regulatory sites? How many overlap exons (coding sequence and exons)?
+12) How many copy number variants or duplicates overlap regulatory sites? How many overlap partial genes? How many overlap complete genes?
+13) How many non-TE indels overlap regulatory sites? how many overlap exons?
+Gene expression using four strains
+14) What is the average difference between expression levels of genes with TEs vs genes/alleles without TEs  (genes with TEs = TEs are located within genes or less than 5 kb away from the genes) [plot all differences for all such euchromatic genes]
+15) What is the average difference between duplicated genes and their corresponding single copy alleles/genes? [plot all such duplicated genes]
